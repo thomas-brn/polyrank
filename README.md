@@ -64,7 +64,8 @@ back-office dédié.
 - Inscription en quelques champs : pseudo public unique, école, année.
 - Les joueurs déjà présents dans l'historique importé **réclament leur
   profil** à l'inscription et retrouvent tous leurs matchs.
-- Pseudo modifiable une fois par mois, anciens pseudos conservés.
+- Pseudo modifiable une fois par mois (les anciens pseudos sont conservés en
+  base mais ne sont pas affichés).
 - Avertissement quand l'app est ouverte dans le navigateur intégré d'Instagram
   ou Messenger, où l'envoi du code OTP peut échouer.
 

@@ -110,13 +110,6 @@ export default async function JoueurPage({
   const anneeLabel = profile.annee ? ANNEE_LABELS[profile.annee] : null;
   const basePath = `/joueurs/${id}`;
 
-  // Anciens pseudos
-  const { data: pseudoHistory } = await supabase
-    .from("pseudo_history")
-    .select("pseudo, changed_at")
-    .eq("profile_id", id)
-    .order("changed_at", { ascending: false });
-
   // Quand un partenaire duo est sélectionné sur le tab 2v2, calculer les matchs joués ensemble
   let duoMatchIds: string[] | null = null;
   if (matchFormat === "2v2" && duoPartnerId) {
@@ -153,25 +146,6 @@ export default async function JoueurPage({
           </dl>
         </PageHero>
       </div>
-
-      {pseudoHistory && pseudoHistory.length > 0 ? (
-        <details className="mb-4 -mt-1">
-          <summary className="cursor-pointer text-xs text-slate-500 hover:text-slate-700 select-none">
-            Anciens pseudos ({pseudoHistory.length})
-          </summary>
-          <ul className="mt-2 flex flex-col gap-1 text-sm text-slate-600">
-            {pseudoHistory.map((h, i) => (
-              <li key={i}>
-                {h.pseudo}{" "}
-                <span className="text-xs text-slate-400">
-                  (jusqu&apos;au{" "}
-                  {new Date(h.changed_at).toLocaleDateString("fr-FR")})
-                </span>
-              </li>
-            ))}
-          </ul>
-        </details>
-      ) : null}
 
       {/* Onglets format */}
       <MatchFormatTabs current={matchFormat} basePath={basePath} mode={mode} />
