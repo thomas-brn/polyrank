@@ -207,7 +207,13 @@ VALIDÉ (auto à la création)                 → Elo appliqué immédiatement
 
 **Règle d'or : l'Elo ne change que si le match est modifié ou supprimé.** Une contestation, tant qu'elle n'aboutit pas à une correction ou une suppression, laisse l'Elo intact. Un match CONTESTÉ ou EN APPEL continue donc de compter tant qu'il n'est pas tranché.
 
-Comme l'Elo dépend de l'ordre chronologique des matchs, `recompute_ratings` procède toujours par **rejeu complet** : elle vide les classements et l'historique des notes, puis rejoue tous les matchs non amicaux triés par `played_at`. Avec quelques milliers de matchs, c'est quasi instantané. C'est la garantie de cohérence : l'état des Elos est toujours le résultat déterministe du rejeu de l'historique, et corriger un match ancien suffit à tout remettre d'aplomb.
+Comme l'Elo dépend de l'ordre chronologique des matchs, `recompute_ratings` procède par **rejeu**, mais seulement à partir du premier match touché :
+
+- Chaque changement qui peut faire bouger l'Elo (match créé, supprimé, vainqueur, date, format ou statut amical modifié, participant ajouté, retiré ou changé) pose par trigger un **point de reprise** par jeu : la plus ancienne date de match concernée.
+- `recompute_ratings` relit dans l'historique l'état de chaque joueur et de chaque duo juste avant ce point (note exacte non arrondie et compteurs), rejoue les matchs suivants dans l'ordre, puis remplace la fin de l'historique et les classements du jeu.
+- Un match saisi aujourd'hui ne rejoue donc qu'un match, au lieu de tout l'historique. Corriger un match ancien rejoue tout ce qui a été joué depuis.
+
+Le résultat est strictement identique à un rejeu complet (vérifié par `supabase/tests/elo_incremental.sql`) : l'état des Elos reste le résultat déterministe du rejeu de l'historique, et corriger un match ancien suffit à tout remettre d'aplomb. `recompute_ratings(true)` force le rejeu complet (admin ou éditeur SQL). Si un recalcul échoue, le point de reprise reste en place et l'appel suivant rattrape le retard.
 
 ---
 

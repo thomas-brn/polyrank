@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 
 import { createClient } from "@/lib/supabase/server";
+import { recomputeRatings } from "@/lib/supabase/recompute-ratings";
 
 export async function acceptContest(matchId: string, _formData: FormData) {
   const supabase = await createClient();
@@ -22,7 +23,7 @@ export async function acceptContest(matchId: string, _formData: FormData) {
   }
 
   // La correction a changé le résultat : recalcul des classements.
-  await supabase.rpc("recompute_ratings");
+  await recomputeRatings(supabase);
 
   redirect(`/matchs/${matchId}`);
 }
@@ -61,7 +62,7 @@ export async function approveDeletion(matchId: string, _formData: FormData) {
   }
 
   // Le match disparaît de l'historique : recalcul des classements.
-  await supabase.rpc("recompute_ratings");
+  await recomputeRatings(supabase);
 
   redirect("/admin");
 }
