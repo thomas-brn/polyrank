@@ -1,6 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
+import { safeBackHref, withFrom } from "@/lib/back-href";
 
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
@@ -21,10 +22,14 @@ type MatchRow = {
 
 export default async function SupprimerMatchPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ from?: string }>;
 }) {
   const { id } = await params;
+  const { from } = await searchParams;
+  const matchHref = withFrom(`/matchs/${id}`, from ? safeBackHref(from) : undefined);
 
   if (!isSupabaseConfigured) redirect("/matchs");
 
@@ -58,7 +63,7 @@ export default async function SupprimerMatchPage({
     <div className="flex flex-col gap-4">
       <div>
         <Link
-          href={`/matchs/${id}`}
+          href={matchHref}
           className="inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-700"
         >
           <ArrowLeft className="size-4" /> Retour au match

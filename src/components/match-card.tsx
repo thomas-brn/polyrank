@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight, Calendar, Clock, MapPin, Trophy } from "lucide-react";
 
 import type { Mode } from "@/lib/mode";
+import { withFrom } from "@/lib/back-href";
 
 export type MatchParticipant = {
   side: "A" | "B";
@@ -182,12 +183,12 @@ function CardInner({
   match,
   mode,
   leftSide,
-  from,
+  personal,
 }: {
   match: MatchData;
   mode: Mode;
   leftSide: "A" | "B";
-  from?: string;
+  personal?: boolean;
 }) {
   const rightSide: "A" | "B" = leftSide === "A" ? "B" : "A";
 
@@ -196,7 +197,7 @@ function CardInner({
 
   // In the personal history view (/profil), leftSide is always the profile
   // owner: tint both team panels with their result rather than each side's own.
-  const isProfile = from === "profil";
+  const isProfile = personal === true;
   const sharedColorResult = isProfile ? leftResult : undefined;
   const vsColors = isProfile
     ? leftResult === "win"
@@ -280,14 +281,18 @@ export function MatchCard({
   match,
   mode = "fifachamp",
   leftSide = "A",
-  from,
+  personal = false,
+  backHref,
 }: {
   match: MatchData;
   mode?: Mode;
   leftSide?: "A" | "B";
-  from?: string;
+  /** Historique d'un joueur (profil ou page joueur) : carte teintée selon son résultat. */
+  personal?: boolean;
+  /** Page à laquelle revient le lien "Retour" de la page du match. */
+  backHref?: string;
 }) {
-  const detailHref = `/matchs/${match.id}${from ? `?from=${from}` : ""}`;
+  const detailHref = withFrom(`/matchs/${match.id}`, backHref);
   const isContested = match.status === "CONTESTE";
   const isAppeal = match.status === "EN_APPEL";
   const isLitigious = isContested || isAppeal;
@@ -296,7 +301,7 @@ export function MatchCard({
     return (
       <li className="rounded-xl border border-red-200 bg-white overflow-hidden">
         <div className="grayscale opacity-60 pointer-events-none select-none">
-          <CardInner match={match} mode={mode} leftSide={leftSide} from={from} />
+          <CardInner match={match} mode={mode} leftSide={leftSide} personal={personal} />
         </div>
         <div className="border-t border-red-200 bg-red-50 px-3 py-2 flex items-center justify-between gap-2">
           <span className="text-[11px] font-semibold uppercase tracking-wide text-red-600">
@@ -313,7 +318,7 @@ export function MatchCard({
     );
   }
 
-  const isProfile = from === "profil";
+  const isProfile = personal;
   const leftResult = resultFor(match, leftSide);
   const cardColors = isProfile
     ? leftResult === "win"
@@ -332,7 +337,7 @@ export function MatchCard({
         href={detailHref}
         className={`block rounded-xl border overflow-hidden transition-colors ${cardClasses}`}
       >
-        <CardInner match={match} mode={mode} leftSide={leftSide} from={from} />
+        <CardInner match={match} mode={mode} leftSide={leftSide} personal={personal} />
       </a>
     </li>
   );

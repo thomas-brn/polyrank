@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
 import { MatchCard, type MatchData } from "@/components/match-card";
 import { loadMoreMatches } from "@/app/profil/actions";
 import type { UserMatchsFilters } from "@/lib/user-matchs";
@@ -21,6 +22,9 @@ export function MatchHistoryList({
   const [matches, setMatches] = useState(initialMatches);
   const [hasMore, setHasMore] = useState(initialHasMore);
   const [isPending, startTransition] = useTransition();
+  const pathname = usePathname();
+  const search = useSearchParams().toString();
+  const backHref = search ? `${pathname}?${search}` : pathname;
 
   function handleLoadMore() {
     startTransition(async () => {
@@ -45,7 +49,7 @@ export function MatchHistoryList({
           const leftSide =
             match.match_participants.find((p) => p.profile_id === filters.userId)?.side ?? "A";
           return (
-            <MatchCard key={match.id} match={match} mode={filters.mode} leftSide={leftSide} from="profil" />
+            <MatchCard key={match.id} match={match} mode={filters.mode} leftSide={leftSide} personal backHref={backHref} />
           );
         })}
       </ul>

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 
 import { PageHero } from "@/components/page-hero";
 import { MatchHistoryList } from "@/components/match-history-list";
+import { BackButton } from "@/components/back-button";
 import { PeriodTabs, type Period } from "@/components/period-tabs";
 import { MoreStatsDisclosure } from "@/components/more-stats-disclosure";
 import { MatchFormatTabs, type MatchFormat } from "@/components/match-format-tabs";
@@ -132,6 +133,9 @@ export default async function JoueurPage({
 
   return (
     <div>
+      <div className="mb-3">
+        <BackButton fallbackHref="/classement" />
+      </div>
       <div className="mb-1">
         <PageHero title={profile.pseudo}>
           <dl className="mt-3 flex flex-col gap-1 text-sm text-brand-50">

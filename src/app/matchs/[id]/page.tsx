@@ -10,6 +10,7 @@ import type { Mode } from "@/lib/mode";
 import { deleteMatch } from "./modifier/actions";
 import { acceptContest, refuseContest, approveDeletion, rejectDeletion } from "./actions";
 import { DeleteButton } from "./delete-button";
+import { safeBackHref, withFrom } from "@/lib/back-href";
 
 type DetailProfile = {
   pseudo: string | null;
@@ -121,7 +122,7 @@ export default async function MatchDetailPage({
 }) {
   const { id } = await params;
   const { from } = await searchParams;
-  const backHref = from === "profil" ? "/profil" : "/matchs";
+  const backHref = safeBackHref(from);
 
   if (!isSupabaseConfigured) {
     notFound();
@@ -732,14 +733,14 @@ export default async function MatchDetailPage({
       {isTaggedOpponent && match.status === "VALIDE" ? (
         <div className="flex flex-wrap gap-3">
           <Link
-            href={`/matchs/${match.id}/contester`}
+            href={withFrom(`/matchs/${match.id}/contester`, backHref)}
             className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100"
           >
             <Flag className="size-4" />
             Contester le résultat
           </Link>
           <Link
-            href={`/matchs/${match.id}/supprimer`}
+            href={withFrom(`/matchs/${match.id}/supprimer`, backHref)}
             className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100"
           >
             <Trash2 className="size-4" />

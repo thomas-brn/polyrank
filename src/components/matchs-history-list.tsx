@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
 
 import { MatchCard, type MatchData } from "@/components/match-card";
 import { loadMoreMatchs } from "@/app/matchs/actions";
@@ -20,6 +21,9 @@ export function MatchsHistoryList({
   const [matches, setMatches] = useState(initialMatches);
   const [hasMore, setHasMore] = useState(initialHasMore);
   const [isPending, startTransition] = useTransition();
+  const pathname = usePathname();
+  const search = useSearchParams().toString();
+  const backHref = search ? `${pathname}?${search}` : pathname;
 
   function handleLoadMore() {
     startTransition(async () => {
@@ -35,7 +39,7 @@ export function MatchsHistoryList({
         {matches.map((match) => {
           const leftSide = match.match_participants.find((p) => p.is_creator)?.side ?? "A";
           return (
-            <MatchCard key={match.id} match={match} mode={filters.mode} leftSide={leftSide} from="matchs" />
+            <MatchCard key={match.id} match={match} mode={filters.mode} leftSide={leftSide} backHref={backHref} />
           );
         })}
       </ul>

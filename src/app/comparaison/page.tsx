@@ -81,6 +81,12 @@ export default async function ComparaisonPage({
   }
 
   const { a, b, format: rawFormat, period: rawPeriod } = await searchParams;
+  const comparaisonQuery = new URLSearchParams(
+    Object.entries({ a, b, format: rawFormat, period: rawPeriod }).filter(
+      (entry): entry is [string, string] => typeof entry[1] === "string",
+    ),
+  ).toString();
+  const comparaisonHref = comparaisonQuery ? `/comparaison?${comparaisonQuery}` : "/comparaison";
   const mode = await getMode();
   const sport = MODES[mode].sport;
   const matchFormat = toValidMatchFormat(rawFormat);
@@ -174,6 +180,7 @@ export default async function ComparaisonPage({
 
           <Suspense key={`h2h-${bodyKey}`} fallback={<HeadToHeadSkeleton />}>
             <HeadToHeadSection
+              backHref={comparaisonHref}
               playerA={playerA}
               playerB={playerB}
               filters={filters}
@@ -499,12 +506,14 @@ function CompareRow({
 // ─── Face-à-face ──────────────────────────────────────────────────────────────
 
 async function HeadToHeadSection({
+  backHref,
   playerA,
   playerB,
   filters,
   mode,
   sport,
 }: {
+  backHref: string;
   playerA: PlayerIdentity;
   playerB: PlayerIdentity;
   filters: ComparisonFilters;
@@ -580,6 +589,7 @@ async function HeadToHeadSection({
                     (p) => p.profile_id === playerA.id,
                   )?.side ?? "A"
                 }
+                backHref={backHref}
               />
             ))}
           </ul>
