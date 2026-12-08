@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 
 import { PageHero } from "@/components/page-hero";
 import { MatchHistoryList } from "@/components/match-history-list";
+import { BackButton } from "@/components/back-button";
 import { PeriodTabs, type Period } from "@/components/period-tabs";
 import { MoreStatsDisclosure } from "@/components/more-stats-disclosure";
 import { MatchFormatTabs, type MatchFormat } from "@/components/match-format-tabs";
@@ -110,13 +111,6 @@ export default async function JoueurPage({
   const anneeLabel = profile.annee ? ANNEE_LABELS[profile.annee] : null;
   const basePath = `/joueurs/${id}`;
 
-  // Anciens pseudos
-  const { data: pseudoHistory } = await supabase
-    .from("pseudo_history")
-    .select("pseudo, changed_at")
-    .eq("profile_id", id)
-    .order("changed_at", { ascending: false });
-
   // Quand un partenaire duo est sélectionné sur le tab 2v2, calculer les matchs joués ensemble
   let duoMatchIds: string[] | null = null;
   if (matchFormat === "2v2" && duoPartnerId) {
@@ -139,6 +133,9 @@ export default async function JoueurPage({
 
   return (
     <div>
+      <div className="mb-3">
+        <BackButton fallbackHref="/classement" />
+      </div>
       <div className="mb-1">
         <PageHero title={profile.pseudo}>
           <dl className="mt-3 flex flex-col gap-1 text-sm text-brand-50">
@@ -153,25 +150,6 @@ export default async function JoueurPage({
           </dl>
         </PageHero>
       </div>
-
-      {pseudoHistory && pseudoHistory.length > 0 ? (
-        <details className="mb-4 -mt-1">
-          <summary className="cursor-pointer text-xs text-slate-500 hover:text-slate-700 select-none">
-            Anciens pseudos ({pseudoHistory.length})
-          </summary>
-          <ul className="mt-2 flex flex-col gap-1 text-sm text-slate-600">
-            {pseudoHistory.map((h, i) => (
-              <li key={i}>
-                {h.pseudo}{" "}
-                <span className="text-xs text-slate-400">
-                  (jusqu&apos;au{" "}
-                  {new Date(h.changed_at).toLocaleDateString("fr-FR")})
-                </span>
-              </li>
-            ))}
-          </ul>
-        </details>
-      ) : null}
 
       {/* Onglets format */}
       <MatchFormatTabs current={matchFormat} basePath={basePath} mode={mode} />
