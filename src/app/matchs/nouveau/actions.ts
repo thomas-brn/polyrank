@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 
 import { createClient } from "@/lib/supabase/server";
+import { recomputeRatings } from "@/lib/supabase/recompute-ratings";
 
 export type NewMatchState = { error?: string };
 
@@ -230,7 +231,7 @@ export async function createMatch(
   });
 
   // Match validé d'office : on recalcule les classements immédiatement.
-  await supabase.rpc("recompute_ratings");
+  await recomputeRatings(supabase);
 
   redirect("/matchs");
 }
