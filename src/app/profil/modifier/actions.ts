@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 
+import { invalidateLeaderboard } from "@/lib/cache-tags";
 import { ANNEE_VALUES, EXTE_SLUG } from "@/lib/constants";
 import { createClient } from "@/lib/supabase/server";
 
@@ -85,6 +86,9 @@ export async function updateProfile(
     .update(update)
     .eq("id", user.id);
   if (error) return { error: error.message };
+
+  // Pseudo, école ou année apparaissent dans les classements mis en cache.
+  invalidateLeaderboard();
 
   if (pseudoChanged && current?.pseudo) {
     await supabase

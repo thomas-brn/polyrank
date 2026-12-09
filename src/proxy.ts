@@ -12,8 +12,8 @@ export const config = {
     /*
      * Toutes les routes sauf :
      * - les assets statiques (_next/static, _next/image, favicon)
-     * - les fichiers images
+     * - les fichiers statiques (images, icônes, robots.txt, sitemap, manifest, polices)
      */
-    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|robots.txt|sitemap.xml|manifest.webmanifest|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|txt|xml|webmanifest|woff2?)$).*)",
   ],
 };

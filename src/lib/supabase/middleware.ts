@@ -27,6 +27,22 @@ export async function updateSession(request: NextRequest) {
     return supabaseResponse;
   }
 
+  // Sans cookie de session Supabase (visiteur anonyme, bot), getUser() n'a
+  // rien à rafraîchir : on évite de créer le client et de faire l'appel.
+  // Le cookie est « sb-<ref>-auth-token », éventuellement découpé en
+  // « .0 », « .1 »… ; le « -code-verifier » du flux PKCE n'est pas une session.
+  const hasSessionCookie = request.cookies
+    .getAll()
+    .some(
+      ({ name }) =>
+        name.startsWith("sb-") &&
+        name.includes("-auth-token") &&
+        !name.endsWith("-code-verifier"),
+    );
+  if (!hasSessionCookie) {
+    return supabaseResponse;
+  }
+
   const supabase = createServerClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
     cookies: {
       getAll() {
