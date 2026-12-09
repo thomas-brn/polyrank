@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useCooldown } from "@/lib/use-cooldown";
 
 import { PseudoField } from "@/components/pseudo-field";
+import { refreshLeaderboard } from "@/lib/cache-actions";
 import { ANNEE_VALUES, ANNEES, EXTE_SLUG } from "@/lib/constants";
 import { createClient } from "@/lib/supabase/client";
 import { completeProfile, type OnboardingState } from "./actions";
@@ -359,6 +360,9 @@ function ClaimFlow({
       );
       return;
     }
+    // Le profil réclamé a déjà des ratings : il apparaît dans les classements
+    // en cache sous son ancien pseudo tant qu'on ne les invalide pas.
+    await refreshLeaderboard();
     router.push("/profil");
     router.refresh();
   }
@@ -716,6 +720,7 @@ function UnauthenticatedForm({
       );
       return;
     }
+    await refreshLeaderboard();
     router.push("/profil");
     router.refresh();
   }

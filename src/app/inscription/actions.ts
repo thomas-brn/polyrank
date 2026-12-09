@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 
+import { invalidateLeaderboard } from "@/lib/cache-tags";
 import { ANNEE_VALUES, EXTE_SLUG } from "@/lib/constants";
 import { createClient } from "@/lib/supabase/server";
 
@@ -72,5 +73,6 @@ export async function completeProfile(
     return { error: error.message };
   }
 
+  invalidateLeaderboard();
   redirect("/profil");
 }
