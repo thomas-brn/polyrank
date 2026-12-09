@@ -134,7 +134,7 @@ export default async function JoueurPage({
   return (
     <div>
       <div className="mb-3">
-        <BackButton fallbackHref="/classement" />
+        <BackButton href="/classement" preferPrevious />
       </div>
       <div className="mb-1">
         <PageHero title={profile.pseudo}>
