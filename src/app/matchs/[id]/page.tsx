@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { AlertCircle, ArrowLeft, Calendar, Clock, Flag, MapPin, Pencil, Trash2 } from "lucide-react";
+import { AlertCircle, Calendar, Clock, Flag, MapPin, Pencil, Trash2 } from "lucide-react";
 
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
@@ -10,6 +10,7 @@ import type { Mode } from "@/lib/mode";
 import { deleteMatch } from "./modifier/actions";
 import { acceptContest, refuseContest, approveDeletion, rejectDeletion } from "./actions";
 import { DeleteButton } from "./delete-button";
+import { BackButton } from "@/components/back-button";
 import { safeBackHref, withFrom } from "@/lib/back-href";
 
 type DetailProfile = {
@@ -378,12 +379,7 @@ export default async function MatchDetailPage({
   return (
     <div className="flex flex-col gap-4">
       <div>
-        <Link
-          href={backHref}
-          className="inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-700"
-        >
-          <ArrowLeft className="size-4" /> Retour
-        </Link>
+        <BackButton href={backHref} />
       </div>
 
       {/* Match card - inspired by history cards */}
