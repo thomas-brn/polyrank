@@ -1,8 +1,10 @@
 import type { Metadata, Viewport } from "next";
+import { Suspense } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
 
 import { BottomNav, SideNav } from "@/components/site-nav";
 import { InAppBrowserBanner } from "@/components/in-app-browser-banner";
+import { NavigationTracker } from "@/components/navigation-tracker";
 import { getMode } from "@/lib/mode";
 import "./globals.css";
 import "katex/dist/katex.min.css";
@@ -55,6 +57,9 @@ export default async function RootLayout({
         <SideNav />
         <main className="mx-auto w-full max-w-3xl flex-1 px-4 pt-4 pb-24 md:pb-12 md:pl-24 lg:pl-4">
           {children}
+          <Suspense fallback={null}>
+            <NavigationTracker />
+          </Suspense>
         </main>
         <BottomNav />
       </body>

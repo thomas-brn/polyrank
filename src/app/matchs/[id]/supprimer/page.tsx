@@ -1,7 +1,6 @@
 import { notFound, redirect } from "next/navigation";
-import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
 import { safeBackHref, withFrom } from "@/lib/back-href";
+import { BackButton } from "@/components/back-button";
 
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
@@ -62,12 +61,7 @@ export default async function SupprimerMatchPage({
   return (
     <div className="flex flex-col gap-4">
       <div>
-        <Link
-          href={matchHref}
-          className="inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-700"
-        >
-          <ArrowLeft className="size-4" /> Retour au match
-        </Link>
+        <BackButton href={matchHref} label="Retour au match" />
       </div>
 
       <PageHeader title="Demander la suppression" />
