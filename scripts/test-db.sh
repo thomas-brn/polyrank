@@ -39,7 +39,13 @@ fresh_db polyrank_tournaments
 echo "== Suite tournois"
 psql_run -d polyrank_tournaments -f "$TESTS/tournaments.sql"
 
-# 2. Recalcul Elo incrémental : il lui faut des matchs réels. Le seed champish
+# 2. Droits d'accès (RLS, GRANT) : migrations seules, rejouées sous les rôles
+#    de l'API (anon, authenticated).
+fresh_db polyrank_rls
+echo "== Suite RLS"
+psql_run -d polyrank_rls -f "$TESTS/rls.sql"
+
+# 3. Recalcul Elo incrémental : il lui faut des matchs réels. Le seed champish
 #    contient de vrais noms, il reste hors de Git : la suite ne tourne que là
 #    où il est présent (en local), pas dans le CI.
 if [ -d "$SEED_CHAMPISH" ]; then

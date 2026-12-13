@@ -56,6 +56,36 @@ psql -q -d polyrank -f supabase/tests/elo_incremental.sql
 
 Affiche `TOUS LES TESTS ELO PASSENT` s'il va au bout.
 
+## 1 ter. Droits d'accès (RLS)
+
+`rls.sql` rejoue des requêtes sous les rôles de l'API (`anon`,
+`authenticated`), comme un client Supabase : lecture publique, email masqué,
+profil modifiable seulement par son titulaire et sans `is_admin`, matchs
+écrits seulement par leur créateur ou un admin, Elo et moteur de tournoi
+inaccessibles en écriture, droits des organisateurs. Chaque interdiction a
+son témoin autorisé sur la même table.
+
+Le bouchon `auth_stub.sql` reproduit pour cela les droits par défaut d'un
+projet Supabase (tout est accordé à `anon` et `authenticated` sur `public`) :
+seules la RLS et les GRANT/REVOKE des migrations les restreignent.
+
+Base neuve, migrations seules, puis :
+
+```bash
+psql -v ON_ERROR_STOP=1 -d polyrank -f supabase/tests/rls.sql
+```
+
+Affiche `TOUS LES TESTS RLS PASSENT` s'il va au bout.
+
+## Tout lancer d'un coup
+
+`scripts/test-db.sh` recrée une base par suite et lance tout (la suite Elo
+seulement si le seed champish est présent). C'est ce que fait le CI.
+
+```bash
+PGHOST=127.0.0.1 PGPORT=55432 PGUSER=postgres scripts/test-db.sh
+```
+
 ## 2. Faux joueurs pour tester un tournoi à la main
 
 À jouer dans l'éditeur SQL Supabase, dans cet ordre.
