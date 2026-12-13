@@ -46,8 +46,11 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# DB migrations
-/supabase/
+# Supabase : migrations et tests versionnés (le CI les rejoue) ; seeds et
+# scripts de nettoyage restent locaux (le seed champish contient de vrais noms).
+/supabase/*
+!/supabase/migrations/
+!/supabase/tests/
 
 # docs (privés pour le moment, sauf la spec Elo)
 /docs/*
