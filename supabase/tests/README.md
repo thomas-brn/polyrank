@@ -45,13 +45,20 @@ inversé, date déplacée, passage en amical, participant repointé, 2v2,
 suppression, plusieurs changements avant un seul recalcul. Il vérifie aussi
 qu'un changement de statut ou un match amical ne pose pas de point de reprise.
 
-Il lui faut des matchs : charger `supabase/seed/champish/*.sql` après les
-migrations, sur le même cluster jetable qu'au point 1.
+Il lui faut des matchs, chargés après les migrations dans une base neuve
+(pas celle de la suite tournois, dont les matchs de tournoi la gêneraient) :
+
+- `seed_elo.sql` : 32 joueurs et 800 matchs **fictifs** et déterministes
+  (deux jeux, 1V1, 2V2 et formats déséquilibrés, nuls, amicaux, invités,
+  dates partagées). Versionné, c'est celui du CI ;
+- `supabase/seed/champish/*.sql` : les vrais matchs importés, plus nombreux,
+  mais hors de Git (vrais noms) : seulement en local.
 
 ```bash
 psql -q -v ON_ERROR_STOP=1 -d polyrank -f supabase/tests/auth_stub.sql
-for f in supabase/migrations/*.sql supabase/seed/champish/*.sql; do psql -q -v ON_ERROR_STOP=1 -d polyrank -f "$f"; done
-psql -q -d polyrank -f supabase/tests/elo_incremental.sql
+for f in supabase/migrations/*.sql; do psql -q -v ON_ERROR_STOP=1 -d polyrank -f "$f"; done
+psql -q -v ON_ERROR_STOP=1 -d polyrank -f supabase/tests/seed_elo.sql
+psql -q -v ON_ERROR_STOP=1 -d polyrank -f supabase/tests/elo_incremental.sql
 ```
 
 Affiche `TOUS LES TESTS ELO PASSENT` s'il va au bout.
@@ -80,7 +87,8 @@ Affiche `TOUS LES TESTS RLS PASSENT` s'il va au bout.
 ## Tout lancer d'un coup
 
 `scripts/test-db.sh` recrée une base par suite et lance tout (la suite Elo
-seulement si le seed champish est présent). C'est ce que fait le CI.
+sur le seed fictif, puis sur le seed champish s'il est présent). C'est ce
+que fait le CI.
 
 ```bash
 PGHOST=127.0.0.1 PGPORT=55432 PGUSER=postgres scripts/test-db.sh

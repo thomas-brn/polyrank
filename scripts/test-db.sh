@@ -45,20 +45,27 @@ fresh_db polyrank_rls
 echo "== Suite RLS"
 psql_run -d polyrank_rls -f "$TESTS/rls.sql"
 
-# 3. Recalcul Elo incrémental : il lui faut des matchs réels. Le seed champish
-#    contient de vrais noms, il reste hors de Git : la suite ne tourne que là
-#    où il est présent (en local), pas dans le CI.
+# 3. Recalcul Elo incrémental, sur le seed fictif versionné (partout, CI
+#    compris), puis sur le seed champish s'il est présent : vrais matchs,
+#    plus nombreux, mais vrais noms, donc hors de Git et seulement en local.
+fresh_db polyrank_elo
+echo "::group::Base polyrank_elo : seed fictif"
+psql_run -d polyrank_elo -f "$TESTS/seed_elo.sql"
+echo "::endgroup::"
+echo "== Suite Elo incrémental (seed fictif)"
+psql_run -d polyrank_elo -f "$TESTS/elo_incremental.sql"
+
 if [ -d "$SEED_CHAMPISH" ]; then
-  fresh_db polyrank_elo
-  echo "::group::Base polyrank_elo : seed champish"
+  fresh_db polyrank_elo_champish
+  echo "::group::Base polyrank_elo_champish : seed champish"
   for f in "$SEED_CHAMPISH"/*.sql; do
-    psql_run -d polyrank_elo -f "$f" > /dev/null
+    psql_run -d polyrank_elo_champish -f "$f" > /dev/null
   done
   echo "::endgroup::"
-  echo "== Suite Elo incrémental"
-  psql_run -d polyrank_elo -f "$TESTS/elo_incremental.sql"
+  echo "== Suite Elo incrémental (seed champish)"
+  psql_run -d polyrank_elo_champish -f "$TESTS/elo_incremental.sql"
 else
-  echo "== Suite Elo incrémental ignorée : $SEED_CHAMPISH absent"
+  echo "== Suite Elo incrémental (seed champish) ignorée : $SEED_CHAMPISH absent"
 fi
 
 echo "Toutes les suites SQL passent."

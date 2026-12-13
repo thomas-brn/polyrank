@@ -6,8 +6,9 @@
 -- recompute_ratings(true) : classements, duos et historiques doivent être
 -- identiques, y compris l'ordre des id (les deltas de l'app en dépendent).
 --
--- Prérequis : schéma complet (migrations 0001 à 0034) et des matchs, par
--- exemple le jeu de données supabase/seed/champish. Voir README.md.
+-- Prérequis : schéma complet (migrations 0001 à 0034) et des matchs : le
+-- seed fictif seed_elo.sql (versionné, utilisé par le CI) ou le jeu de
+-- données réel supabase/seed/champish (local). Voir README.md.
 -- =====================================================================
 
 \set ON_ERROR_STOP 1
