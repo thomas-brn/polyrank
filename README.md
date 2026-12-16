@@ -97,7 +97,7 @@ back-office dédié.
 | Base de données | PostgreSQL via Supabase, RLS, fonctions PL/pgSQL          |
 | Authentification| Supabase Auth, OTP par email                              |
 | Graphiques      | SVG maison (courbes Elo, radar), KaTeX pour les formules  |
-| Outillage       | mise (Node 22), ESLint, GitHub Actions (lint + build)     |
+| Outillage       | mise (Node 22), ESLint, Playwright, GitHub Actions        |
 | Hébergement     | Vercel + Supabase Cloud                                   |
 
 ## Démarrage local
@@ -110,15 +110,35 @@ npm run dev                  # http://localhost:3000
 ```
 
 Sans Supabase configuré, l'application démarre quand même : les pages
-s'affichent, l'authentification est désactivée. Le schéma de la base n'est pas
-publié dans ce dépôt.
+s'affichent, l'authentification est désactivée. Le schéma de la base est dans
+`supabase/migrations/`.
 
-| Commande        | Rôle                          |
-| --------------- | ----------------------------- |
-| `npm run dev`   | Serveur de développement      |
-| `npm run build` | Build de production (typage)  |
-| `npm start`     | Lancer le build de production |
-| `npm run lint`  | ESLint                        |
+| Commande            | Rôle                                         |
+| ------------------- | -------------------------------------------- |
+| `npm run dev`       | Serveur de développement                     |
+| `npm run build`     | Build de production                          |
+| `npm start`         | Lancer le build de production                |
+| `npm run lint`      | ESLint                                       |
+| `npm run typecheck` | Vérification des types TypeScript            |
+| `npm run test:e2e`  | Tests de bout en bout (Supabase local requis) |
+
+## Tests
+
+Tout tourne dans le CI (GitHub Actions) à chaque PR ; en local :
+
+```bash
+# Tests SQL (moteur de tournoi, droits d'accès, Elo) sur un Postgres jetable
+PGHOST=127.0.0.1 PGPORT=55432 PGUSER=postgres scripts/test-db.sh
+
+# Tests de bout en bout : l'app dans un vrai navigateur, sur un Supabase local
+supabase start               # Docker ; rejoue les migrations, mails dans Mailpit (port 54324)
+npx playwright install chromium   # une fois
+npm run test:e2e             # build de production sur le port 3100, jamais branché sur la prod
+```
+
+Les tests E2E lisent les URL et clés de la stack locale dans `supabase status`
+et refusent de tourner sur un Supabase distant. En cas d'échec, le rapport
+(captures, traces) s'ouvre avec `npx playwright show-report`.
 
 ## Structure
 
