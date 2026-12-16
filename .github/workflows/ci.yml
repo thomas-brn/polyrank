@@ -78,7 +78,7 @@ jobs:
           cache: "npm"
       - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
         with:
-          version: 3.5.0
+          version: 3.6.0
       # Seuls la base, l'auth, l'API et Mailpit servent aux tests.
       - run: supabase start -x realtime,storage-api,imgproxy,edge-runtime,logflare,vector,supavisor,studio,postgres-meta
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
