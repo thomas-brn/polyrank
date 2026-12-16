@@ -44,6 +44,53 @@ export async function createPlayer(prefix?: string): Promise<Player> {
 }
 
 /**
+ * Crée un profil « legacy » (importé du Google Sheet Champish) : sans compte
+ * d'auth, réclamable à l'inscription. Le préfixe `leg-` permet la purge.
+ */
+export async function createLegacyPlayer(): Promise<Omit<Player, "email">> {
+  const { pseudo } = uniquePlayer("leg");
+  const { data: school } = await admin.from("schools").select("id").eq("slug", "angers").single();
+  const { data, error } = await admin
+    .from("profiles")
+    .insert({ pseudo, school_id: school!.id, is_legacy: true })
+    .select("id")
+    .single();
+  if (error) throw error;
+  return { id: data.id, pseudo };
+}
+
+/** Enregistre un match FifaChamp classé 1V1, gagné par `winner`, puis recalcule l'Elo. */
+export async function recordMatch(winner: string, loser: string, createdBy = winner) {
+  const { data: game } = await admin.from("games").select("id").eq("slug", "fifachamp").single();
+  const { data: match, error } = await admin
+    .from("matches")
+    .insert({ game_id: game!.id, created_by: createdBy, format: "1V1", played_at: new Date().toISOString(), winner_side: "A", score_a: 2, score_b: 0 })
+    .select("id")
+    .single();
+  if (error) throw error;
+  const { error: pError } = await admin.from("match_participants").insert([
+    { match_id: match.id, side: "A", profile_id: winner, is_creator: createdBy === winner },
+    { match_id: match.id, side: "B", profile_id: loser, is_creator: createdBy === loser },
+  ]);
+  if (pError) throw pError;
+  const { error: rError } = await admin.rpc("recompute_ratings");
+  if (rError) throw rError;
+  return match.id as string;
+}
+
+/** Note Elo d'un joueur (null s'il n'a joué aucun match classé dans ce jeu). */
+export async function rating(profileId: string, game: "fifachamp" | "coincoin" = "fifachamp") {
+  const { data } = await admin
+    .from("player_ratings")
+    .select("rating, games!inner(slug)")
+    .eq("profile_id", profileId)
+    .eq("scope", "GLOBAL")
+    .eq("games.slug", game)
+    .maybeSingle();
+  return data ? Number(data.rating) : null;
+}
+
+/**
  * Lit le code OTP du dernier mail reçu par `email` dans Mailpit (le serveur
  * mail de la stack locale). Réessaie le temps que le mail arrive.
  */

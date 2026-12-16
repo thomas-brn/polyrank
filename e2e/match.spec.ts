@@ -1,17 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { admin, createPlayer, login } from "./support/helpers";
-
-async function globalRating(profileId: string) {
-  const { data } = await admin
-    .from("player_ratings")
-    .select("rating, games!inner(slug)")
-    .eq("profile_id", profileId)
-    .eq("scope", "GLOBAL")
-    .eq("games.slug", "fifachamp")
-    .maybeSingle();
-  return data ? Number(data.rating) : null;
-}
+import { createPlayer, login, rating } from "./support/helpers";
 
 test("un joueur saisit un match gagné : l'Elo et le classement suivent", async ({ page }) => {
   const winner = await createPlayer("gag");
@@ -33,8 +22,8 @@ test("un joueur saisit un match gagné : l'Elo et le classement suivent", async 
   await expect(page.getByText(loser.pseudo).first()).toBeVisible();
 
   // L'Elo a été recalculé (match classé, validé dès sa création).
-  expect(await globalRating(winner.id)).toBeGreaterThan(1000);
-  expect(await globalRating(loser.id)).toBeLessThan(1000);
+  expect(await rating(winner.id)).toBeGreaterThan(1000);
+  expect(await rating(loser.id)).toBeLessThan(1000);
 
   // Le classement (mis en cache) reflète tout de suite le match : le
   // gagnant est au-dessus du perdant.
