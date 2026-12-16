@@ -45,7 +45,13 @@ fresh_db polyrank_rls
 echo "== Suite RLS"
 psql_run -d polyrank_rls -f "$TESTS/rls.sql"
 
-# 3. Recalcul Elo incrémental, sur le seed fictif versionné (partout, CI
+# 3. Valeurs exactes de l'Elo, comparées à un calcul fait à la main d'après
+#    docs/ELO.md : protège la formule elle-même.
+fresh_db polyrank_elo_values
+echo "== Suite Elo (valeurs exactes)"
+psql_run -d polyrank_elo_values -f "$TESTS/elo_values.sql"
+
+# 4. Recalcul Elo incrémental, sur le seed fictif versionné (partout, CI
 #    compris), puis sur le seed champish s'il est présent : vrais matchs,
 #    plus nombreux, mais vrais noms, donc hors de Git et seulement en local.
 fresh_db polyrank_elo
