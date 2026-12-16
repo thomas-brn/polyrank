@@ -140,6 +140,13 @@ Les tests E2E lisent les URL et clés de la stack locale dans `supabase status`
 et refusent de tourner sur un Supabase distant. En cas d'échec, le rapport
 (captures, traces) s'ouvre avec `npx playwright show-report`.
 
+> ⚠️ **Ne jamais lancer `supabase db push` ni `supabase config push`** tant que
+> le projet local est lié à la prod (`supabase link`). La prod n'a pas
+> d'historique de migrations (elles y sont appliquées à la main) : `db push`
+> tenterait de rejouer toutes les migrations. Et `supabase/config.jsonc` décrit
+> la stack **locale** (URL `127.0.0.1`, limites relevées pour les tests) :
+> `config push` l'enverrait à l'auth de prod.
+
 ## Structure
 
 ```
