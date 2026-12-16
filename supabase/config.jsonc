@@ -1,5 +1,8 @@
 {
   "$schema": "https://supabase.com/schemas/config/v1.json",
+  // Config de la stack LOCALE (supabase start), utilisée en développement et
+  // par les tests E2E. Ne jamais l'envoyer à la prod (`supabase config push`) :
+  // URL locales et limites relevées pour les tests. Voir README, « Tests ».
   // For detailed configuration reference documentation, visit:
   // https://supabase.com/docs/guides/local-development/cli/config
   // A string used to distinguish different Supabase projects on the same host. Defaults to the
@@ -238,9 +241,12 @@
       // Number of sessions that can be refreshed in a 5 minute interval per IP address.
       "token_refresh": 150,
       // Number of sign up and sign-in requests that can be made in a 5 minute interval per IP address (excludes anonymous users).
-      "sign_in_sign_ups": 30,
+      // Relevé (défaut : 30) : les tests E2E viennent tous de la même IP et
+      // demandent plusieurs codes OTP par lancement. Stack locale uniquement.
+      "sign_in_sign_ups": 300,
       // Number of OTP / Magic link verifications that can be made in a 5 minute interval per IP address.
-      "token_verifications": 30,
+      // Relevé pour la même raison (défaut : 30).
+      "token_verifications": 300,
       // Number of Web3 logins that can be made in a 5 minute interval per IP address.
       "web3": 30
     },
