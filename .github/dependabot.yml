@@ -1,0 +1,42 @@
+# Mises à jour automatiques des dépendances : une PR par lot, le 1er de
+# chaque mois, vers develop (les branches de travail partent de là). Le CI
+# teste chaque PR comme une autre.
+#
+# `cooldown` : une version n'est proposée que 7 jours après sa publication.
+# Les versions piégées (paquet populaire compromis puis republié) sont en
+# général repérées et retirées dans ce délai.
+#
+# Les failles connues ne passent PAS par ce calendrier : les « Dependabot
+# security updates » (Settings > Code security) ouvrent une PR immédiate,
+# sans délai.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    target-branch: develop
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: build
+      include: scope
+    groups:
+      # Correctifs et versions mineures regroupés en une seule PR ; les
+      # versions majeures (changements cassants possibles) restent à part.
+      npm-minor-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: develop
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: ci
+    groups:
+      actions:
+        patterns: ["*"]
