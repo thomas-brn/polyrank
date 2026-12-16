@@ -51,6 +51,9 @@ next-env.d.ts
 /supabase/*
 !/supabase/migrations/
 !/supabase/tests/
+!/supabase/config.jsonc
+!/supabase/templates/
+!/supabase/.gitignore
 
 # docs (privés pour le moment, sauf la spec Elo)
 /docs/*
