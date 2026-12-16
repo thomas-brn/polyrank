@@ -1,19 +1,72 @@
 import { randomBytes } from "node:crypto";
 
+import { admin } from "./support/helpers";
+
 /**
- * Attend que l'auth locale envoie NOS modèles de mail (avec le code OTP).
+ * Préparation commune, une fois avant tous les tests :
  *
- * Juste après `supabase start`, le service d'auth répond déjà mais charge
- * les modèles personnalisés quelques secondes plus tard : entre-temps, il
- * envoie son modèle par défaut (« Your sign-in link »), qui contient un lien
- * et pas de code à 6 chiffres. Sans cette attente, les tests lancés juste
- * après le démarrage (le cas du CI) échouent au hasard.
+ * 1. Purge des données des lancements précédents. La base locale n'est pas
+ *    vidée entre deux lancements ; sans purge, les comptes de test
+ *    s'accumulent et finissent par fausser les classements (limités aux 100
+ *    premiers). Le CI repart d'une base neuve, la purge n'y coûte rien.
  *
- * Sonde : on demande un code pour une adresse jetable et on regarde le sujet
- * du mail reçu, avec des pauses croissantes (la limite de l'auth locale est de
- * 30 demandes par 5 minutes, partagée avec les tests).
+ * 2. Attente des modèles de mail : juste après `supabase start`, le service
+ *    d'auth répond déjà mais charge nos modèles quelques secondes plus tard ;
+ *    entre-temps, il envoie son modèle par défaut (« Your sign-in link »),
+ *    qui contient un lien et pas de code à 6 chiffres.
  */
 export default async function globalSetup() {
+  await purgeTestData();
+  await waitForOtpTemplate();
+}
+
+/** Comptes de test : adresse en @test.local ; profils legacy de test : pseudo en leg-. */
+async function purgeTestData() {
+  const ids: string[] = [];
+  for (let page = 1; ; page++) {
+    const { data, error } = await admin.auth.admin.listUsers({ page, perPage: 1000 });
+    if (error) throw error;
+    ids.push(...data.users.filter((u) => u.email?.endsWith("@test.local")).map((u) => u.id));
+    if (data.users.length < 1000) break;
+  }
+  // Profils legacy de test restés non réclamés (test interrompu).
+  const { data: legacy, error: legacyError } = await admin
+    .from("profiles")
+    .select("id")
+    .eq("is_legacy", true)
+    .like("pseudo", "leg-%");
+  if (legacyError) throw legacyError;
+  ids.push(...(legacy ?? []).map((p) => p.id));
+  if (ids.length === 0) return;
+
+  // Ordre imposé par les clés étrangères : matchs (participants et événements
+  // suivent en cascade), puis profils (classements et historiques suivent),
+  // puis comptes d'auth.
+  for (let i = 0; i < ids.length; i += 100) {
+    const chunk = ids.slice(i, i + 100);
+    await check(admin.from("matches").delete().in("created_by", chunk));
+    await check(admin.from("match_participants").delete().in("profile_id", chunk));
+    await check(admin.from("profiles").delete().in("id", chunk));
+  }
+  for (const id of ids) {
+    const { error } = await admin.auth.admin.deleteUser(id);
+    // Un profil legacy n'a pas de compte d'auth.
+    if (error && error.status !== 404) throw error;
+  }
+  // Les matchs supprimés ont posé des points de reprise : on recalcule.
+  await check(admin.rpc("recompute_ratings"));
+}
+
+async function check(query: PromiseLike<{ error: unknown }>) {
+  const { error } = await query;
+  if (error) throw error;
+}
+
+/**
+ * Sonde : demande un code pour une adresse jetable et regarde le sujet du
+ * mail reçu, avec des pauses croissantes.
+ */
+async function waitForOtpTemplate() {
   const api = process.env.E2E_SUPABASE_URL!;
   const anonKey = process.env.E2E_SUPABASE_ANON_KEY!;
   const mailpit = process.env.E2E_MAILPIT_URL!;
@@ -33,5 +86,7 @@ export default async function globalSetup() {
     if (search.messages?.[0]?.Subject === "Ton code PolyRank") return;
     await sleep(attempt * 1000);
   }
-  throw new Error("L'auth locale n'envoie pas le modèle de mail avec le code OTP (supabase/templates/otp.html).");
+  throw new Error(
+    "L'auth locale n'envoie pas le modèle de mail avec le code OTP (supabase/templates/otp.html).",
+  );
 }
