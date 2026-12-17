@@ -51,6 +51,9 @@ next-env.d.ts
 /supabase/*
 !/supabase/migrations/
 !/supabase/tests/
+!/supabase/config.jsonc
+!/supabase/templates/
+!/supabase/.gitignore
 
 # docs (privés pour le moment, sauf la spec Elo)
 /docs/*
@@ -59,3 +62,7 @@ next-env.d.ts
 # claude and agents
 CLAUDE.md
 AGENTS.md
+
+# Playwright (rapports et traces des tests E2E)
+/playwright-report/
+/test-results/

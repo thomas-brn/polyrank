@@ -63,6 +63,20 @@ psql -q -v ON_ERROR_STOP=1 -d polyrank -f supabase/tests/elo_incremental.sql
 
 Affiche `TOUS LES TESTS ELO PASSENT` s'il va au bout.
 
+## 1 bis bis. Valeurs exactes de l'Elo
+
+`elo_values.sql` rejoue un scénario de 9 matchs (1V1, 2V2, asymétrique,
+amical, invité, nul, score sans effet) et compare chaque note à une valeur
+calculée **à la main** d'après `docs/ELO.md` (départ 1000, K = 40). C'est un
+oracle indépendant du moteur : `elo_incremental.sql` compare le moteur à
+lui-même et ne verrait pas une erreur de formule.
+
+Base neuve, migrations seules, puis :
+
+```bash
+psql -v ON_ERROR_STOP=1 -d polyrank -f supabase/tests/elo_values.sql
+```
+
 ## 1 ter. Droits d'accès (RLS)
 
 `rls.sql` rejoue des requêtes sous les rôles de l'API (`anon`,
